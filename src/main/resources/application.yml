@@ -1,0 +1,4 @@
+
+google:
+  oauth:
+    client-id: ${GOOGLE_CLIENT_ID}
