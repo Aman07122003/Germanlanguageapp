@@ -11,8 +11,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Random;
 
 @Service
 @Transactional
@@ -117,6 +120,74 @@ public class VocabularyService {
         VocabularyCard card = findOwnedCard(id, userId);
 
         vocabularyRepository.delete(card);
+    }
+
+    @Transactional(readOnly = true)
+    public List<VocabularyResponse> searchCards(String word) {
+        Long userId = getCurrentUserId();
+
+        return vocabularyRepository.findAllByUserIdAndWordContainingIgnoreCase(userId, word)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<VocabularyResponse> getCardsByDifficulty(String level) {
+        Long userId = getCurrentUserId();
+
+        try {
+            VocabularyCard.WordType wordType =
+                    VocabularyCard.WordType.valueOf(level.trim().toUpperCase());
+
+            return vocabularyRepository.findAllByUserIdAndWordType(userId, wordType)
+                    .stream()
+                    .map(this::toResponse)
+                    .toList();
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid word type: " + level
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public long getCardCount() {
+        return vocabularyRepository.countByUserId(getCurrentUserId());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean wordExists(String word) {
+        return vocabularyRepository.existsByUserIdAndWordIgnoreCase(
+                getCurrentUserId(),
+                word
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public VocabularyResponse getRandomCard() {
+        Long userId = getCurrentUserId();
+        List<VocabularyCard> cards = vocabularyRepository.findAllByUserId(userId);
+
+        if (cards.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No vocabulary cards found"
+            );
+        }
+
+        return toResponse(cards.get(new Random().nextInt(cards.size())));
+    }
+
+    public void deleteAllCards() {
+        vocabularyRepository.deleteAllByUserId(getCurrentUserId());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VocabularyResponse> getCardsWithPagination(Pageable pageable) {
+        return vocabularyRepository.findAllByUserId(getCurrentUserId(), pageable)
+                .map(this::toResponse);
     }
 
     // Find a card only if it belongs to the current user
