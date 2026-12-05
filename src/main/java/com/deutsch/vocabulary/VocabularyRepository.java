@@ -2,6 +2,8 @@
 package com.deutsch.vocabulary;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -37,4 +39,12 @@ public interface VocabularyRepository
 
     // Delete a card only if it belongs to the user
     void deleteByIdAndUserId(Long id, Long userId);
+
+    Page<VocabularyCard> findAllByUserId(Long userId, Pageable pageable);
+
+    long countByUserId(Long userId);
+
+    boolean existsByUserIdAndWordIgnoreCase(Long userId, String word);
+
+    void deleteAllByUserId(Long userId);
 }
