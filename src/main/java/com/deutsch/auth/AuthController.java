@@ -15,7 +15,7 @@ public class AuthController {
     }
 
     @PostMapping("/google")
-    public ResponseEntity<String> googleLogin(
+    public ResponseEntity<AuthService.LoginResponse> googleLogin(
             @RequestBody GoogleLoginRequest request) {
 
         return ResponseEntity.ok(
