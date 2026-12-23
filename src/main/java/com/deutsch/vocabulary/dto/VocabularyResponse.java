@@ -13,7 +13,6 @@ public record VocabularyResponse(
         String article,
         String translation,
         String imageUrl,
-        String name,
         Map<String, Object> grammarData,
         List<Example> examples,
         LocalDateTime createdAt
