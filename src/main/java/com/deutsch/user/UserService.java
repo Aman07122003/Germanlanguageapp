@@ -5,6 +5,8 @@ import com.deutsch.auth.GoogleTokenService.GoogleUserInfo;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UserService {
@@ -39,6 +41,22 @@ public class UserService {
         user.setEmail(googleUser.email());
         user.setName(googleUser.name());
 
+        return userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public User getUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+    }
+
+    @Transactional
+    public User updateName(Long userId, String name) {
+        User user = getUser(userId);
+        user.setName(name);
         return userRepository.save(user);
     }
 }
