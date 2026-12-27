@@ -1,6 +1,7 @@
 
 package com.deutsch.auth;
 
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,12 +17,15 @@ public class AuthController {
 
     @PostMapping("/google")
     public ResponseEntity<AuthService.LoginResponse> googleLogin(
-            @RequestBody GoogleLoginRequest request) {
+            @RequestBody @jakarta.validation.Valid GoogleLoginRequest request) {
 
         return ResponseEntity.ok(
                 authService.loginWithGoogle(request.idToken())
         );
     }
 
-    public record GoogleLoginRequest(String idToken) {}
+    public record GoogleLoginRequest(
+            @NotBlank(message = "Google ID token is required")
+            String idToken
+    ) {}
 }
