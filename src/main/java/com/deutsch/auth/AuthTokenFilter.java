@@ -31,7 +31,13 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         String authorization = request.getHeader("Authorization");
 
         if (authorization != null && authorization.startsWith("Bearer ")) {
-            String token = authorization.substring(7);
+            String token = authorization.substring(7).trim();
+            if (token.isEmpty()) {
+                SecurityContextHolder.clearContext();
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             Long userId = authTokenService.parseToken(token);
 
             if (userId != null) {
