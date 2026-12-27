@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.Base64;
 
@@ -19,6 +20,12 @@ public class AuthTokenService {
             @Value("${auth.token.secret:development-only-change-me}") String secret,
             @Value("${auth.token.expiration-seconds:86400}") long expirationSeconds
     ) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("Auth token secret must be configured");
+        }
+        if (expirationSeconds <= 0) {
+            throw new IllegalArgumentException("Auth token expiration must be positive");
+        }
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
         this.expirationSeconds = expirationSeconds;
     }
@@ -39,7 +46,15 @@ public class AuthTokenService {
         }
 
         String[] parts = token.split("\\.");
-        if (parts.length != 2 || !sign(parts[0]).equals(parts[1])) {
+        if (parts.length != 2) {
+            return null;
+        }
+
+        String expectedSignature = sign(parts[0]);
+        if (!MessageDigest.isEqual(
+                expectedSignature.getBytes(StandardCharsets.US_ASCII),
+                parts[1].getBytes(StandardCharsets.US_ASCII)
+        )) {
             return null;
         }
 
