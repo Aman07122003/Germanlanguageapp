@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wortlern</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <button class="brand" data-view="study" aria-label="Open study view">
+        <span class="brand-mark">W</span>
+        <span>Wortlern</span>
+      </button>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="study">
+          <span>Study</span>
+          <span id="newCount" class="nav-count">0</span>
+        </button>
+        <button class="nav-item" data-view="library">
+          <span>Vocabulary</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sessionUser" class="session-user">Guest</div>
+        <button id="authButton" class="text-button">Sign in</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p id="viewEyebrow" class="eyebrow">Today’s session</p>
+          <h1 id="viewTitle">Study deck</h1>
+        </div>
+        <button id="openAddCard" class="primary-button"><span aria-hidden="true">+</span> Add card</button>
+      </header>
+
+      <section id="studyView" class="view active">
+        <div class="study-layout">
+          <article id="studyCard" class="flashcard">
+            <div class="flashcard-top">
+              <span id="cardType" class="type-label">NOUN</span>
+              <button id="flipCard" class="icon-button" title="Flip card" aria-label="Flip card">↻</button>
+            </div>
+            <div class="flashcard-body">
+              <p id="cardArticle" class="article"></p>
+              <h2 id="cardWord">No cards yet</h2>
+              <p id="cardTranslation" class="translation hidden"></p>
+            </div>
+            <div class="progress-strip">
+              <span id="cardProgressText">0 / 0</span>
+              <div class="progress-track"><div id="cardProgressBar" class="progress-bar"></div></div>
+            </div>
+          </article>
+
+          <aside class="study-actions">
+            <h3>How did it go?</h3>
+            <button class="review-button again" data-status="LEARNING"><span>Again</span><kbd>1</kbd></button>
+            <button class="review-button good" data-status="REVIEW"><span>Good</span><kbd>2</kbd></button>
+            <button class="review-button mastered" data-status="MASTERED"><span>Mastered</span><kbd>3</kbd></button>
+            <button id="reviewButton" class="skip-button">Record review</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="libraryView" class="view">
+        <div class="library-toolbar">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Search German words">
+          </label>
+          <select id="difficultyFilter" aria-label="Filter by word type">
+            <option value="">All types</option>
+            <option value="NOUN">Nouns</option>
+            <option value="VERB">Verbs</option>
+            <option value="ADJECTIVE">Adjectives</option>
+            <option value="ADVERB">Adverbs</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div id="cardGrid" class="card-grid"></div>
+        <div id="emptyLibrary" class="empty-state hidden">
+          <h2>No vocabulary found</h2>
+          <p>Add a card or try a different search.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="cardDialog" class="dialog">
+    <form id="cardForm" method="dialog">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Vocabulary</p>
+          <h2 id="dialogTitle">Add a card</h2>
+        </div>
+        <button type="button" id="closeCardDialog" class="icon-button" aria-label="Close">×</button>
+      </div>
+      <input id="cardId" type="hidden">
+      <div class="form-grid">
+        <label>German word<input id="wordInput" required maxlength="150"></label>
+        <label>Article<select id="articleInput"><option value="">None</option><option>der</option><option>die</option><option>das</option></select></label>
+        <label>Word type<select id="wordTypeInput" required><option>NOUN</option><option>VERB</option><option>ADJECTIVE</option><option>ADVERB</option><option>OTHER</option></select></label>
+        <label>Translation<input id="translationInput" required maxlength="255"></label>
+        <label class="full-row">Example (German)<input id="exampleGermanInput"></label>
+        <label class="full-row">Example (English)<input id="exampleEnglishInput"></label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="cancelCardDialog" class="secondary-button">Cancel</button>
+        <button type="submit" class="primary-button">Save card</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="authDialog" class="dialog auth-dialog">
+    <form id="authForm" method="dialog">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Account</p>
+          <h2>Sign in</h2>
+        </div>
+        <button type="button" id="closeAuthDialog" class="icon-button" aria-label="Close">×</button>
+      </div>
+      <label>Google ID token<textarea id="idTokenInput" rows="4" placeholder="Paste a Google credential"></textarea></label>
+      <p class="form-note">The token is sent to <code>/api/auth/google</code> and the returned bearer token is stored locally.</p>
+      <div class="dialog-actions">
+        <button type="button" id="cancelAuthDialog" class="secondary-button">Cancel</button>
+        <button type="submit" class="primary-button">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
